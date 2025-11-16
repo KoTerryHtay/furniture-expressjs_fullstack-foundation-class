@@ -1,0 +1,5 @@
+127.0.0.1:6379: This is the default address and port for Redis.
+
+sudo service redis-server start
+redis-cli ping
+redis-cli KEYS "posts:*"
