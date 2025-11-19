@@ -53,25 +53,27 @@ async function upsertCategoriesAndTypes() {
 async function createProducts() {
   for (const categoryName of categories) {
     for (const typeName of types) {
-      const productName = `${categoryName} ${typeName} Product #1`;
-      const exists = await prisma.product.findFirst({
-        where: { name: productName },
-      });
-      if (exists) continue;
-      await prisma.product.create({
-        data: {
-          name: productName,
-          description: faker.lorem.words(
-            faker.number.int({ min: 50, max: 100 })
-          ),
-          price: randomPrice(),
-          inventory: randomInventory(),
-          createdAt: randomCreatedAt(),
-          category: { connect: { name: categoryName } },
-          type: { connect: { name: typeName } },
-          images: { create: [{ path: IMAGE_URL }] },
-        },
-      });
+      for (let i = 1; i <= 5; i++) {
+        const productName = `${categoryName} ${typeName} Product #${i}`;
+        const exists = await prisma.product.findFirst({
+          where: { name: productName },
+        });
+        if (exists) continue;
+        await prisma.product.create({
+          data: {
+            name: productName,
+            description: faker.lorem.words(
+              faker.number.int({ min: 50, max: 100 })
+            ),
+            price: randomPrice(),
+            inventory: randomInventory(),
+            createdAt: randomCreatedAt(),
+            category: { connect: { name: categoryName } },
+            type: { connect: { name: typeName } },
+            images: { create: [{ path: IMAGE_URL }] },
+          },
+        });
+      }
     }
   }
 }

@@ -8,7 +8,11 @@ interface CustomRequest extends Request {
   userId?: number;
 }
 
-export const auth = (req: CustomRequest, res: Response, next: NextFunction) => {
+export const auth = async (
+  req: CustomRequest,
+  res: Response,
+  next: NextFunction
+) => {
   // const platform = req.headers["x-platform"];
   // if (platform === "mobile") {
   //   const accessTokenMobile = req.headers.authorization?.split(" ")[1];
@@ -133,7 +137,7 @@ export const auth = (req: CustomRequest, res: Response, next: NextFunction) => {
   };
 
   if (!accessToken) {
-    generateNewTokens(); // await generateNewTokens()
+    await generateNewTokens(); // await generateNewTokens()
     // const err: any = new Error("Access Token has expired.");
     // err.status = 401;
     // err.code = errorCode.accessTokenExpired;

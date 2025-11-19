@@ -20,6 +20,7 @@ import {
   getProductsByPagination,
   toggleFavourite,
 } from "../../../controllers/api/productController";
+import { getProfileInfo } from "../../../controllers/admin/userController";
 
 const userRoutes = express.Router();
 
@@ -50,6 +51,8 @@ userRoutes.patch(
 
 // Just for testing
 userRoutes.get("/profile/my-profile", getMyPhoto);
+
+userRoutes.get("/profile/my-profile-info", auth, getProfileInfo);
 
 userRoutes.get("/posts", auth, getPostsByPagination);
 

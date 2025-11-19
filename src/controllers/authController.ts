@@ -16,6 +16,7 @@ import {
 import {
   checkOtpErrorIfSameDate,
   checkOtpRow,
+  checkTokenUser,
   checkUserExist,
   checkUserIfNotExist,
 } from "../utils/auth";
@@ -851,6 +852,151 @@ export const resetPassword = [
 interface CustomRequest extends Request {
   userId?: number;
 }
+
+export const changePassword = [
+  body("newPassword", "Invalid New Password")
+    .trim()
+    .notEmpty()
+    .matches("^[0-9]+$")
+    .isLength({ min: 8, max: 8 }),
+  body("currentPassword", "Password must be 8 digits")
+    .trim()
+    .notEmpty()
+    .matches("^[0-9]+$")
+    .isLength({ min: 8, max: 8 }),
+  async (req: Request, res: Response, next: NextFunction) => {
+    const errors = validationResult(req).array({ onlyFirstError: true });
+
+    // If validation error occurs
+    if (errors.length > 0) {
+      const error: any = new Error(errors[0].msg);
+      error.status = 400;
+      error.code = errorCode.invalid;
+      return next(error);
+    }
+
+    const { newPassword, currentPassword } = req.body as {
+      newPassword: string;
+      currentPassword: string;
+    };
+
+    // console.log("req.body of changePassword >>>", req.body);
+    // console.log("req.cookies of changePassword >>>", req.cookies);
+
+    const refreshToken = req.cookies ? req.cookies.refreshToken : null;
+    const user = await checkTokenUser(refreshToken, next, currentPassword);
+
+    if (!user) return;
+
+    // all is ok
+
+    const salt = await bcrypt.genSalt(10);
+    const hashPassword = await bcrypt.hash(newPassword, salt);
+    // console.log("hashPassword >>>", hashPassword);
+
+    await updateUser(user!.id, { password: hashPassword });
+    // console.log("Successfully");
+
+    res.status(200).json({
+      message: "Successfully change password.",
+    });
+  },
+];
+
+export const changeUserName = [
+  body("firstName", "Invalid First Name")
+    .trim()
+    .notEmpty()
+    .matches("^[A-Za-z]+$")
+    .isLength({ min: 1, max: 20 }),
+  body("lastName", "Invalid Second Name")
+    .trim()
+    .notEmpty()
+    .matches("^[A-Za-z0-9]+$")
+    .isLength({ min: 1, max: 20 }),
+  body("password", "Password must be 8 digits")
+    .trim()
+    .notEmpty()
+    .matches("^[0-9]+$")
+    .isLength({ min: 8, max: 8 }),
+  async (req: Request, res: Response, next: NextFunction) => {
+    const errors = validationResult(req).array({ onlyFirstError: true });
+
+    // If validation error occurs
+    if (errors.length > 0) {
+      const error: any = new Error(errors[0].msg);
+      error.status = 400;
+      error.code = errorCode.invalid;
+      return next(error);
+    }
+
+    const { firstName, lastName, password } = req.body as {
+      firstName: string;
+      lastName: string;
+      password: string;
+    };
+
+    // console.log("req.body of changePassword >>>", req.body);
+    // console.log("req.cookies of changePassword >>>", req.cookies);
+
+    const refreshToken = req.cookies ? req.cookies.refreshToken : null;
+    const user = await checkTokenUser(refreshToken, next, password);
+
+    if (!user) return;
+
+    // all is ok
+    await updateUser(user!.id, { firstName, lastName });
+    // console.log("Successfully");
+
+    res.status(200).json({
+      message: "Successfully change password.",
+    });
+  },
+];
+
+export const changeEmail = [
+  body("email", "Invalid Email").trim().notEmpty().isEmail(),
+  // .isLength({ min: 5, max: 50 }),
+  body("password", "Password must be 8 digits")
+    .trim()
+    .notEmpty()
+    .matches("^[0-9]+$")
+    .isLength({ min: 8, max: 8 }),
+  async (req: Request, res: Response, next: NextFunction) => {
+    const errors = validationResult(req).array({ onlyFirstError: true });
+
+    // If validation error occurs
+    if (errors.length > 0) {
+      const error: any = new Error(errors[0].msg);
+      error.status = 400;
+      error.code = errorCode.invalid;
+      return next(error);
+    }
+
+    const { email, password } = req.body as {
+      email: string;
+      password: string;
+    };
+
+    console.log({ email, password });
+
+    // console.log("req.body of changePassword >>>", req.body);
+    // console.log("req.cookies of changePassword >>>", req.cookies);
+
+    const refreshToken = req.cookies ? req.cookies.refreshToken : null;
+    const user = await checkTokenUser(refreshToken, next, password);
+
+    if (!user) return;
+
+    // all is ok
+    await updateUser(user!.id, { email });
+    // console.log("Successfully");
+
+    res.status(200).json({
+      message: "Successfully Change Email address.",
+    });
+  },
+];
 
 export const authCheck = async (
   req: CustomRequest,

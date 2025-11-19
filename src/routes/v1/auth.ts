@@ -1,6 +1,9 @@
 import express from "express";
 import {
   authCheck,
+  changeEmail,
+  changePassword,
+  changeUserName,
   confirmPassword,
   forgetPassword,
   login,
@@ -10,6 +13,7 @@ import {
   verifyOtp,
   verifyOtpForPassword,
 } from "../../controllers/authController";
+
 import { auth } from "../../middlewares/auth";
 
 const authRoutes = express.Router();
@@ -23,6 +27,12 @@ authRoutes.post("/logout", logout);
 authRoutes.post("/forget-password", forgetPassword);
 authRoutes.post("/verify", verifyOtpForPassword);
 authRoutes.post("/reset-password", resetPassword);
+
+authRoutes.post("/change-password", changePassword);
+
+authRoutes.post("/change-username", changeUserName);
+
+authRoutes.post("/change-email", changeEmail);
 
 authRoutes.get("/auth-check", auth, authCheck);
 

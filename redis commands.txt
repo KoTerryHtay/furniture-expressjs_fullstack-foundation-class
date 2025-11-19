@@ -3,3 +3,5 @@
 sudo service redis-server start
 redis-cli ping
 redis-cli KEYS "posts:*"
+
+npx prisma db seed
